@@ -11,6 +11,7 @@ const AYAR_DEF = {
   hesab_basliq: "HESAB-FAKTURA",
   hesab_giris_sablon: "Satıcı {satici} (VÖEN {satici_voen}) tərəfindən {esas}aşağıda göstərilən mallar üzrə hesab-faktura təqdim edilir. Ödənişin aşağıda göstərilən bank rekvizitlərinə köçürülməsi xahiş olunur.",
   direktor_duzelis: {},
+  sedr_voen: ["1500046831"],  // bu VÖEN-lər üçün qiymət razılaşdırma protokolunda «Direktor» əvəzinə «Sədr» yazılır
   esas_evezlemeleri: [["müqaviləsi\\s*$", "müqaviləsinə"]],
   tip_adlari: {},
 };
@@ -250,7 +251,8 @@ function girisMetni(q, sat, alc, tip) {
 // Hesab-faktura üçün satıcının bank rekvizitləri (istifadəçi özü daxil edir): {"VÖEN" və ya "*": {ad, kod, bvoen, mh, swift, hesab}}
 let DIREKTORSUZ = false;  // true: imza blokunda yalnız şirkət adı, direktor sətri yoxdur
 const direktorYox = (tip) => DIREKTORSUZ && _tip(tip) === "tta";  // seçim yalnız TTA üçündür
-const dirSetri = (t) => `${t.rol}: ${t.direktor || "______________________"}`;
+const rolAdi = (t, tip) => (t.rol === "Direktor" && _tip(tip) === "protokol" && (AYAR.sedr_voen || []).includes(t.voen) ? "Sədr" : t.rol);
+const dirSetri = (t, tip) => `${rolAdi(t, tip)}: ${t.direktor || "______________________"}`;
 const REKV_SETRI = [["ad", "Bank"], ["kod", "Bank kodu"], ["bvoen", "Bankın VÖEN-i"], ["mh", "Müxbir hesab (M/H)"], ["swift", "SWIFT"], ["hesab", "Hesab nömrəsi (IBAN)"]];
 async function rekvizitler() { return (await KOPRU("get", { key: "rekvizitler" })) || {}; }
 function rekvizitSec(dict, voen) { return dict[voen] || dict["*"] || null; }

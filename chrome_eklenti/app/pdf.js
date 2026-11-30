@@ -148,7 +148,7 @@ function _aktSehifeler(q, sat, alc, tip, rekv, miqyas) {
   const sonHund = () => {
     const HES_ = tip === "hesab", ensb_ = 240;
     const adS_ = _sar(sat.ad, 10, true, ensb_), adA_ = HES_ ? [] : _sar(alc.ad, 10, true, ensb_), DSZ_ = direktorYox(tip);
-    const dsz_ = (t) => (DSZ_ ? [] : _sar(dirSetri(t), 10, false, ensb_));
+    const dsz_ = (t) => (DSZ_ ? [] : _sar(dirSetri(t, tip), 10, false, ensb_));
     const dS = dsz_(sat), dA = HES_ ? [] : dsz_(alc);
     const yz = _sar("Yekun məbləğ (yazı ilə): " + meblegYazi(q.yekun), 10, true, _PEN);
     const id = iddiaMetni(tip) ? _sar(iddiaMetni(tip), SZ, false, _PEN) : [];
@@ -203,7 +203,7 @@ function _aktSehifeler(q, sat, alc, tip, rekv, miqyas) {
   const HES = tip === "hesab";  // hesab-fakturada yalnız satıcı
   const adS = _sar(sat.ad, 10, true, ensb), adA = HES ? [] : _sar(alc.ad, 10, true, ensb);
   const DSZ = direktorYox(tip);
-  const dsz = (t) => (DSZ ? [] : _sar(dirSetri(t), 10, false, ensb));
+  const dsz = (t) => (DSZ ? [] : _sar(dirSetri(t, tip), 10, false, ensb));
   const dirS = dsz(sat), dirA = HES ? [] : dsz(alc);
   const yuksek = 13 + Math.max(adS.length, adA.length) * 12 + 14 + 14 + Math.max(dirS.length, dirA.length, DSZ ? 0 : 1) * 12 + (DSZ ? 14 : 46) + 26;
   if (y + yuksek > _HV - _PASAGI) yeni();
