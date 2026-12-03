@@ -276,6 +276,14 @@ class ETaxes {
         LOG(`  ... bağlantı kəsildi (${String(r.sebeke).slice(0, 80)}), ${gozleyis[i]} san. gözləyib yenidən cəhd edirəm (${i + 1}/${gozleyis.length})`);
         await gozle(gozleyis[i] * 1000);
       }
+      // 429 = e-taxes çox tez sorğuya görə müvəqqəti saxlayır: gözləyib təkrar cəhd edilir
+      for (let k = 0; r.status === 429 && k < 6; k++) {
+        const g = 4 + k * 5;
+        LOG(`  ... e-taxes çox sorğu aldı (429), ${g} san. gözləyirəm (${k + 1}/6)`);
+        await gozle(g * 1000);
+        r = await KOPRU("fetch", { url, metod, json, auth: true, bearer: this.bearer });
+        if (r.sessiya) throw new SessiyaXetasi("e-taxes-ə daxil olunmayıb");
+      }
       if ((r.status === 401 || r.status === 403) && !this.bearer) { this.bearer = true; continue; }
       if (r.status === 401 || r.status === 403) throw new SessiyaXetasi("Sessiya bitib. e-taxes səhifəsində yenidən daxil olun.");
       return r;
@@ -622,17 +630,28 @@ async function edvEvezlesmesi({ dan, ya }, progress) {
   const lazim = new Set(bey.flatMap((b) => (b.inv || []).map((r) => r.documentSerial + r.documentNumber)));
   const ceh = new Map();
   const tap = [];  // detalı götürüləcək qaimələr
+  const tarixUgursuz = [];
   let nov = 0, hazir = 0;
   const isci = async () => {
     while (!DAYANDI()) {
       const i = nov++; if (i >= tarixler.length) return;
       const g = tarixler[i];
       try { tap.push(...(await cl.siyahi("inbox", g, g)).filter((z) => lazim.has(z.serialNumber))); }
-      catch (e) { if (e instanceof SessiyaXetasi) throw e; LOG(`! ${g}: qaimələr götürülmədi (${String(e.message).slice(0, 80)})`); }
+      catch (e) { if (e instanceof SessiyaXetasi) throw e; LOG(`! ${g}: qaimələr götürülmədi (${String(e.message).slice(0, 80)})`); tarixUgursuz.push(g); }
       progress && progress(++hazir, tarixler.length, "Qaimələr tarixlər üzrə axtarılır");
     }
   };
-  await Promise.all(Array.from({ length: Math.min(6, tarixler.length) }, isci));
+  await Promise.all(Array.from({ length: Math.min(3, tarixler.length) }, isci));
+  if (tarixUgursuz.length && !DAYANDI()) {  // uğursuz tarixlər: 20 san. sonra, ardıcıl, bir də
+    LOG(`${tarixUgursuz.length} tarix götürülmədi, 20 san. sonra təkrar cəhd edirəm...`);
+    progress && progress(null, null, "Götürülməyən tarixlər təkrar oxunur");
+    await gozle(20000);
+    for (const g of tarixUgursuz.splice(0)) {
+      if (DAYANDI()) break;
+      try { tap.push(...(await cl.siyahi("inbox", g, g)).filter((z) => lazim.has(z.serialNumber))); }
+      catch (e) { if (e instanceof SessiyaXetasi) throw e; LOG(`! ${g}: yenə götürülmədi (${String(e.message).slice(0, 80)})`); }
+    }
+  }
   progress && progress(null, null, "Qaimələr hazırlanır");
   const tapUnik = [...new Map(tap.map((z) => [z.serialNumber, z])).values()];
   nov = 0; hazir = 0;
