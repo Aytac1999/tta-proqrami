@@ -424,7 +424,7 @@
       }
       LOG(`+ ${no}: ${alc.ad}  yekun ${fmt(x.yekun)}  direktor: ${alc.direktor || "(tapılmadı)"}`);
     }
-    const yer = await saxla(fayllar, `TTA_Protokol_${bugun()}.zip`);
+    const yer = await saxla(fayllar);  // zip yoxdur: hər sənəd ayrıca PDF/Excel kimi yüklənir (AsanDoc-da imzalamaq üçün)
     const s = [["", `${aralikYazi(o)} aralığında ${q.length} qaimə tapıldı (gələn: ${say(q, "Gələn")}, göndərilən: ${say(q, "Göndərilən")}).`],
       ["", `Hazırlandı: ${[son.tta.length ? son.tta.length + " TTA" : "", son.protokol.length ? son.protokol.length + " qiymət razılaşdırma protokolu" : "", son.hesab.length ? son.hesab.length + " hesab-faktura" : ""].filter(Boolean).join(", ")}${[pdfVar ? "PDF" : "", excelVar ? "Excel" : ""].filter(Boolean).join(" + ").replace(/^/, " (").replace(/$/, ")")}.`],
       ["ok", `Yerləşdirildi: ${yer}.`]];
