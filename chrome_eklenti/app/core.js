@@ -541,7 +541,12 @@ async function qaimeleriTopla({ istiqamet, dan, ya, voen, nomre, sade }, progres
   };
   for (const [kod, ad] of yonler) {
     if (DAYANDI()) break;
-    let sira = await cl.siyahi(kod, dan, ya);
+    let sira;
+    if (nomre && nomre.length) {  // nömrə yazılıbsa tarix aralığı lazım deyil: hər nömrə bütün illər üzrə axtarılır
+      const bu = new Date().toISOString().slice(0, 10), tap = new Map();
+      for (const n of nomre) for (const x of await cl.siyahi(kod, "2010-01-01", bu, n)) if (nomre.includes(x.serialNumber)) tap.set(x.serialNumber, x);
+      sira = [...tap.values()];
+    } else sira = await cl.siyahi(kod, dan, ya);
     if (nomre && nomre.length) sira = sira.filter((x) => nomre.includes(x.serialNumber));
     else sira = sira.filter((x) => { const t = tarixTap(x); return t === null || araliqda(t, dan, ya); });
     LOG(`${ad} qaimələr (${ddmmyyyy(dan)} - ${ddmmyyyy(ya)}): ${sira.length} ədəd`);
