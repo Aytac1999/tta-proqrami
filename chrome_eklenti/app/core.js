@@ -298,13 +298,14 @@ class ETaxes {
   async siyahi(istiqamet, dan, ya, serial) { // dan/ya: ISO; serial: yalnız bu nömrəli qaimə
     // nömrə ilə axtarışda uzun aralıq e-taxes-də 400 verə bilər: illik hissələrlə axtarılır (yeni tarixdən köhnəyə)
     if (serial && parseInt(ya.slice(0, 4)) - parseInt(dan.slice(0, 4)) >= 1) {
-      const out = [];
+      const out = []; let xeta = null;
       for (let y = parseInt(ya.slice(0, 4)); y >= parseInt(dan.slice(0, 4)); y--) {
         const a = y === parseInt(dan.slice(0, 4)) ? dan : `${y}-01-01`;
         const b = y === parseInt(ya.slice(0, 4)) ? ya : `${y}-12-31`;
-        try { out.push(...(await this.siyahi(istiqamet, a, b, serial))); } catch (e) { if (e instanceof SessiyaXetasi) throw e; }
+        try { out.push(...(await this.siyahi(istiqamet, a, b, serial))); } catch (e) { if (e instanceof SessiyaXetasi) throw e; xeta = e; }
         if (out.length) break;
       }
+      if (!out.length && xeta) throw xeta;  // xəta gizlənməsin: «tapılmadı» əvəzinə səbəb göstərilsin
       return out;
     }
     // 2020-ci ilədək qaimələr e-taxes-də ayrıca (köhnə, v1) bölmədədir: aralıq iki hissəyə bölünür
@@ -553,9 +554,20 @@ async function qaimeleriTopla({ istiqamet, dan, ya, voen, nomre, sade }, progres
   for (const [kod, ad] of yonler) {
     if (DAYANDI()) break;
     let sira;
+    LOG(`Siyahı alınır: ${ad} …`);
     if (nomre && nomre.length) {  // nömrə yazılıbsa tarix aralığı lazım deyil: hər nömrə bütün illər üzrə axtarılır
       const bu = new Date().toISOString().slice(0, 10), tap = new Map();
-      for (const n of nomre) for (const x of await cl.siyahi(kod, "2020-01-01", bu, n)) if (nomre.includes(x.serialNumber)) tap.set(x.serialNumber, x);
+      for (const n of nomre) {
+        let tapildi = [];
+        // seriya = 2 hərf + il + ay (MT2612 = 2026-dekabr): əvvəl yalnız həmin ay və növbəti ay axtarılır (tez və dəqiq)
+        const m = /^[A-Z]{2}(\d{2})(\d{2})/i.exec(n);
+        if (m && +m[2] >= 1 && +m[2] <= 12) {
+          const il = 2000 + +m[1], ay = +m[2], son = new Date(Date.UTC(il, ay + 1, 0)).toISOString().slice(0, 10);
+          try { tapildi = await cl.siyahi(kod, `${il}-${String(ay).padStart(2, "0")}-01`, son < bu ? son : bu, n); } catch (e) { if (e instanceof SessiyaXetasi) throw e; }
+        }
+        if (!tapildi.some((x) => x.serialNumber === n)) tapildi = await cl.siyahi(kod, "2020-01-01", bu, n);
+        for (const x of tapildi) if (nomre.includes(x.serialNumber)) tap.set(x.serialNumber, x);
+      }
       sira = [...tap.values()];
     } else sira = await cl.siyahi(kod, dan, ya);
     if (nomre && nomre.length) sira = sira.filter((x) => nomre.includes(x.serialNumber));
