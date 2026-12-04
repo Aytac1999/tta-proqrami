@@ -162,13 +162,13 @@ function aktSehifesi(q, sat, alc, tip, rekv) {
   rows.push([null, null, null, null, null, { v: "Yekun", s: S.YEK_AD }, { f: `G${son + 1}+G${son + 2}`, v: r2(cemi + q.edv), s: S.YEK_DEG }]);
   rows.push([], [{ v: "Yekun məbləğ (yazı ilə): " + meblegYazi(q.yekun), s: S.QALIN }]);
   if (tip === "hesab") {
-    rows.push([], [{ v: "SATICININ BANK REKVİZİTLƏRİ", s: S.QALIN }]);
+    rows.push([], [{ v: xSatRekv(), s: S.QALIN }]);
     for (const [k, ad] of REKV_SETRI) rows.push([{ v: `${ad}: ${(rekv && rekv[k]) || "______________________"}`, s: S.NORMAL }]);
     rows.push([], [], []);
   } else rows.push([{ v: iddiaMetni(tip), s: S.NORMAL }], [], [], []);
   const b = rows.length + 1;
   const blok = (tr, bas) => [bas, tr.ad, `VÖEN: ${tr.voen}`, "", direktorYox(tip) ? "" : `${rolAdi(tr, tip)}: ${tr.direktor}`, "", "", "", "İmza: ______________________", "M.Y."];
-  const sb = blok(sat, "SATICI"), ab = blok(alc, "ALICI");
+  const sb = blok(sat, xSat(true)), ab = blok(alc, xAlc(true));
   for (let k = 0; k < 10; k++) {
     const row = [];
     row[0] = k === 1 ? { v: sb[k], s: S.QALIN_SAR } : k === 0 || k === 9 ? { v: sb[k], s: S.QALIN } : sb[k];

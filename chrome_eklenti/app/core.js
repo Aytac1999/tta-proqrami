@@ -245,10 +245,15 @@ function girisMetni(q, sat, alc, tip) {
   let sablon = AYAR.giris_sablon;
   if (tip === "protokol") sablon = AYAR.protokol_giris_sablon || sablon.replace("bu aktı", "bu protokolu");
   if (tip === "hesab") sablon = AYAR.hesab_giris_sablon;
+  if (XIDMET) sablon = sablon.replace(/Satıcı/g, "İcraçı").replace(/Alıcı/g, "Sifarişçi");
   const d = { satici: sat.ad, satici_voen: sat.voen, alici: alc.ad, alici_voen: alc.voen, esas: esasCumle(q) };
   return sablon.replace(/\{(\w+)\}/g, (a, k) => (k in d ? d[k] : a));
 }
 // Hesab-faktura üçün satıcının bank rekvizitləri (istifadəçi özü daxil edir): {"VÖEN" və ya "*": {ad, kod, bvoen, mh, swift, hesab}}
+let XIDMET = false;  // true: «Satıcı/Alıcı» əvəzinə «İcraçı/Sifarişçi» (xidmət satışı)
+const xSat = (b) => { const s = XIDMET ? "İcraçı" : "Satıcı"; return b ? s.toLocaleUpperCase("az") : s; };
+const xAlc = (b) => { const s = XIDMET ? "Sifarişçi" : "Alıcı"; return b ? s.toLocaleUpperCase("az") : s; };
+const xSatRekv = () => (XIDMET ? "İCRAÇININ BANK REKVİZİTLƏRİ" : "SATICININ BANK REKVİZİTLƏRİ");
 let DIREKTORSUZ = false;  // true: imza blokunda yalnız şirkət adı, direktor sətri yoxdur
 const direktorYox = (tip) => DIREKTORSUZ && _tip(tip) === "tta";  // seçim yalnız TTA üçündür
 const rolAdi = (t, tip) => (t.rol === "Direktor" && _tip(tip) === "protokol" && (AYAR.sedr_voen || []).includes(t.voen) ? "Sədr" : t.rol);

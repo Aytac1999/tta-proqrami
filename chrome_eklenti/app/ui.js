@@ -381,7 +381,7 @@
     if (o.dan > o.ya) return netice([["x", "Başlanğıc tarix son tarixdən böyük ola bilməz."]]);
     const tta = o.f("tta"), prot = o.f("protokol"), hes = o.f("hesab");
     if (!tta && !prot && !hes) return netice([["x", "Ən azı bir sənəd növünü seçin."]]);
-    DIREKTORSUZ = o.f("dirsiz");
+    DIREKTORSUZ = o.f("dirsiz"); XIDMET = o.f("xidmet");
     const fmtSec = ($("[data-f=format]", $("#b-tta")) || {}).value || "pdf";
     const excelVar = fmtSec !== "pdf", pdfVar = fmtSec !== "excel";
     if (hes) {

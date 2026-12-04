@@ -192,7 +192,7 @@ function _aktSehifeler(q, sat, alc, tip, rekv, miqyas) {
   if (tip === "hesab") {
     y += 14;
     if (y + 20 + REKV_SETRI.length * 14 > _HV - _PASAGI) yeni();
-    sh.yaz(_PSOL, y, "SATICININ BANK REKVİZİTLƏRİ", 10, true); y += 15;
+    sh.yaz(_PSOL, y, xSatRekv(), 10, true); y += 15;
     for (const [k, ad] of REKV_SETRI) {
       const v = (rekv && rekv[k]) || "______________________";
       sh.yaz(_PSOL, y, ad + ": ", SZ, false); sh.yaz(_PSOL + _olc(ad + ": ", SZ, false), y, v, SZ, true); y += 14;
@@ -215,7 +215,7 @@ function _aktSehifeler(q, sat, alc, tip, rekv, miqyas) {
     for (const l of dir) { sh.yaz(x, yy + 9, l, 10, false); yy += 12; }
     return yy;
   };
-  const e1 = blok(xA, "SATICI", adS, sat, dirS), e2 = HES ? 0 : blok(xB, "ALICI", adA, alc, dirA);
+  const e1 = blok(xA, xSat(true), adS, sat, dirS), e2 = HES ? 0 : blok(xB, xAlc(true), adA, alc, dirA);
   const yi = Math.max(e1, e2) + 40;
   for (const x of (HES ? [xA] : [xA, xB])) { sh.yaz(x, yi, "İmza: ______________________", 10, false); sh.yaz(x, yi + 14, "M.Y.", 10, true); }
   return sehifeler;

@@ -14,9 +14,9 @@ function aktHtml(q, sat, alc, tip, rekv) {
 <table class="mal"><thead><tr><th>№</th><th>Malın / işin / xidmətin adı</th><th>Kod</th><th>Ölçü vahidi</th><th>Miqdar</th><th>Vahidin qiyməti</th><th>Məbləğ</th></tr></thead><tbody>${sat_}</tbody></table>
 <table class="yek"><tr><td><b>Cəmi</b></td><td><b>${fmt(q.cemi)}</b></td></tr><tr><td><b>${edvEtiketi(q)}</b></td><td><b>${fmt(q.edv)}</b></td></tr><tr><td><b>Yekun</b></td><td><b>${fmt(q.yekun)}</b></td></tr></table>
 <p class="yaz"><b>Yekun məbləğ (yazı ilə):</b> ${_h(meblegYazi(q.yekun))}${iddiaMetni(tip) ? "<br>" + _h(iddiaMetni(tip)) : ""}</p>${tip === "hesab" ? rekvHtml(rekv) : ""}
-<div class="imza">${blok("SATICI", sat)}${tip === "hesab" ? "" : blok("ALICI", alc)}</div></section>`;
+<div class="imza">${blok(xSat(true), sat)}${tip === "hesab" ? "" : blok(xAlc(true), alc)}</div></section>`;
 }
 
 function rekvHtml(r) {
-  return `<div class="rekv"><b>SATICININ BANK REKVİZİTLƏRİ</b>${REKV_SETRI.map(([k, ad]) => `<div>${ad}: <b>${_h((r && r[k]) || "______________________")}</b></div>`).join("")}</div>`;
+  return `<div class="rekv"><b>${xSatRekv()}</b>${REKV_SETRI.map(([k, ad]) => `<div>${ad}: <b>${_h((r && r[k]) || "______________________")}</b></div>`).join("")}</div>`;
 }
