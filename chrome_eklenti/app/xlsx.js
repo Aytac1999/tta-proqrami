@@ -261,17 +261,5 @@ function evezlesmemisSehifeleri(qaimeler) {
   }
   const r2 = (x) => Math.round(x * 100) / 100;
   rows.push(["CƏMİ", "", "", "", { v: r2(c1), s: S.TPUL }, { v: r2(c2), s: S.TPUL }, { v: r2(c3), s: S.TPUL }, ""]);
-  // satıcılar üzrə yekun: hansı şirkətdən neçə əvəzləşməmiş qaimə var
-  const sat = new Map();
-  for (const q of qaimeler) {
-    const k = q.gonderen_voen || "";
-    const c = sat.get(k) || { ad: q.gonderen_ad || "", n: 0, m: 0, e: 0, y: 0 };
-    c.n++; c.m += q._cemi; c.e += q._edv; c.y += q._yekun; if (!c.ad && q.gonderen_ad) c.ad = q.gonderen_ad;
-    sat.set(k, c);
-  }
-  const bas2 = ["Satıcı VÖEN", "Satıcı adı", "Qaimə sayı", "Məbləğ (ƏDV-siz)", "ƏDV", "Yekun məbləğ"];
-  const rows2 = [bs(bas2)];
-  for (const [k, c] of [...sat.entries()].sort((a, b) => b[1].e - a[1].e)) rows2.push([k, c.ad, c.n, { v: r2(c.m), s: S.TPUL }, { v: r2(c.e), s: S.TPUL }, { v: r2(c.y), s: S.TPUL }]);
-  return [{ ad: "Əvəzləşməmiş qaimələr", rows, eni: [20, 12, 14, 36, 16, 14, 16, 18], dondur: true, suzgec: bas.length },
-    { ad: "Satıcılar üzrə", rows: rows2, eni: [16, 40, 12, 18, 14, 18], dondur: true, suzgec: bas2.length }];
+  return [{ ad: "Əvəzləşməmiş qaimələr", rows, eni: [20, 12, 14, 36, 16, 14, 16, 18], dondur: true, suzgec: bas.length }];
 }
