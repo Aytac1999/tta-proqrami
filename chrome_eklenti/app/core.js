@@ -795,7 +795,7 @@ async function riskSiyahisi(voenler, progress) {
 
 // ------------------------------------------------------------------ Əvəzləşməmiş qaimələr (gələn qaimələr − bəyannamələrdə göstərilənlər)
 // dan/ya: "YYYY-MM". Seçilən aylarda alınmış, təsdiqlənmiş, ƏDV-li qaimələrdən heç bir ƏDV bəyannaməsinin "Əvəzləşmə üçün elektron qaimələr" cədvəlində olmayanlar
-async function evezlesmemisQaimeler({ dan, ya }, progress) {
+async function evezlesmemisQaimeler({ dan, ya, voen }, progress) {
   const cl = new ETaxes();
   progress && progress(null, null, "e-taxes-ə qoşulur");
   const [yI, yA] = ya.split("-").map(Number);
@@ -815,7 +815,8 @@ async function evezlesmemisQaimeler({ dan, ya }, progress) {
   }));
   progress && progress(null, null, "Alınmış qaimələrin siyahısı oxunur");
   const sira = (await cl.siyahi("inbox", dan1, ya1)).filter((x) => { const t = tarixTap(x); return t === null || araliqda(t, dan1, ya1); })
-    .filter((x) => !evez.has(x.serialNumber));
+    .filter((x) => !evez.has(x.serialNumber))
+    .filter((x) => { const t = x.senderTin || (x.sender && x.sender.tin); return !(voen && voen.length && t) || voen.includes(String(t)); });  // satıcı VÖEN filtri (siyahıda varsa)
   const netice = [], ugursuz = [];
   let nov = 0, hazir = 0;
   await Promise.all(Array.from({ length: Math.min(8, sira.length) }, async () => {
@@ -825,7 +826,7 @@ async function evezlesmemisQaimeler({ dan, ya }, progress) {
         const q = qaimeCevir(await cl.detay(sira[i]), "Gələn", null);
         const edv = r2(q.mallar.reduce((t, m) => t + (Number(m.edv) || 0), 0));
         const ok = sira[i].status ? /^(approved|approvedBySystem)$/.test(sira[i].status) : /^(Təsdiqləndi|Sistem tərəfindən təsdiqlənib)$/.test(q.status || "");
-        if (ok && edv > 0) netice.push({ ...q, _edv: edv, _cemi: r2(q.mallar.reduce((t, m) => t + (Number(m.mebleg) || 0), 0)), _yekun: r2(q.mallar.reduce((t, m) => t + (Number(m.yekun) || 0), 0)) });
+        if (ok && edv > 0 && !(voen && voen.length && !voen.includes(String(q.gonderen_voen)))) netice.push({ ...q, _edv: edv, _cemi: r2(q.mallar.reduce((t, m) => t + (Number(m.mebleg) || 0), 0)), _yekun: r2(q.mallar.reduce((t, m) => t + (Number(m.yekun) || 0), 0)) });
       } catch (e) { if (e instanceof SessiyaXetasi) throw e; ugursuz.push(sira[i].serialNumber); }
       progress && progress(++hazir, sira.length, "Qaimələr yoxlanılır");
     }

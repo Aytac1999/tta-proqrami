@@ -304,12 +304,14 @@
     const dan = $("#b-evezsiz [data-f=evsdan]").value, ya = $("#b-evezsiz [data-f=evsya]").value;
     if (!dan || !ya) return netice([["x", "Başlanğıc və son ayı seçin."]]);
     if (dan > ya) return netice([["x", "Başlanğıc ay son aydan böyük ola bilməz."]]);
-    const r = await evezlesmemisQaimeler({ dan, ya }, (i, n, faza) => { if (i == null) return netice([["", `${faza} …`]]); progress(i, n); netice([["", `${faza} … ${i}/${n}`]]); });
+    const voen = [...new Set(($("#b-evezsiz [data-f=evsvoen]").value || "").split(/[\s,;]+/).filter(Boolean))];
+    const r = await evezlesmemisQaimeler({ dan, ya, voen }, (i, n, faza) => { if (i == null) return netice([["", `${faza} …`]]); progress(i, n); netice([["", `${faza} … ${i}/${n}`]]); });
     if (!r.qaimeler.length) return netice([["ok", "Əvəzləşməmiş qaimə tapılmadı."], ...(r.ugursuz.length ? [["x", `Yoxlanılmayan qaimə: ${r.ugursuz.join(" ")}`]] : [])]);
     const bytes = await xlsxYarat(evezlesmemisSehifeleri(r.qaimeler));
     const yer = await saxla([{ ad: `evezlesmemis_qaimeler_${bugun()}.xlsx`, data: bytes, mime: XLSX_MIME }]);
     const edv = Math.round(r.qaimeler.reduce((t, q) => t + q._edv, 0) * 100) / 100;
-    netice([["", `${r.qaimeler.length} əvəzləşməmiş qaimə, ƏDV cəmi: ${fmt(edv)} (${r.beySayi} bəyannamə yoxlandı).`],
+    const satSay = new Set(r.qaimeler.map((q) => q.gonderen_voen)).size;
+    netice([["", `${r.qaimeler.length} əvəzləşməmiş qaimə (${satSay} satıcı), ƏDV cəmi: ${fmt(edv)} (${r.beySayi} bəyannamə yoxlandı).`],
       ...(r.ugursuz.length ? [["x", `Yoxlanılmayan qaimə: ${r.ugursuz.join(" ")}`]] : []), ["ok", `Yerləşdirildi: ${yer}.`]]);
   }));
 
