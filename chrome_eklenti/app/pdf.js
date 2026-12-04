@@ -131,7 +131,7 @@ function _aktSehifeler(q, sat, alc, tip, rekv, miqyas) {
   const x0 = [_PSOL]; for (const e of sutun) x0.push(x0[x0.length - 1] + e);
   const SZ = 9.5, LH = 12;
   const basliqCedvel = () => {
-    const bt = ["№", "Malın / işin / xidmətin adı", "Kod", "Ölçü vahidi", "Miqdar", "Vahidin qiyməti", "Məbləğ"];
+    const bt = ["№", xMalAdi(), "Kod", "Ölçü vahidi", "Miqdar", "Vahidin qiyməti", "Məbləğ"];
     const sat_ = bt.map((t, i) => _sar(t, 9, true, sutun[i] - 6));
     const h = Math.max(...sat_.map((s) => s.length)) * 11 + 8;
     sutun.forEach((e, i) => sh.dort(x0[i], y, e, h, _pBoz));

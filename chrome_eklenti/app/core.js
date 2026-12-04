@@ -237,7 +237,7 @@ function _yonluk(soz) {
   return soz + (soz === soz.toUpperCase() && soz.length > 1 ? ek.toUpperCase() : ek);
 }
 const _tip = (t) => (t === true ? "protokol" : t || "tta");  // köhnə boolean çağırışlarla uyğunluq
-function aktBasliq(t) { t = _tip(t); return t === "protokol" ? AYAR.protokol_basliq : t === "hesab" ? AYAR.hesab_basliq : "TƏHVİL-TƏSLİM AKTI"; }
+function aktBasliq(t) { t = _tip(t); return t === "protokol" ? AYAR.protokol_basliq : t === "hesab" ? AYAR.hesab_basliq : XIDMET ? "GÖRÜLMÜŞ İŞLƏRİN, XİDMƏTLƏRİN TƏHVİL-TƏSLİM AKTI" : "TƏHVİL-TƏSLİM AKTI"; }
 // Son cümlə: protokolda «Akt» sözü «Protokol» olur, hesab-fakturada yazılmır
 function iddiaMetni(tip) { tip = _tip(tip); const t = AYAR.iddia_cumlesi || ""; return tip === "hesab" ? "" : tip === "protokol" ? t.replace(/^Akt\b/, "Qiymət razılaşdırma protokolu") : t; }
 function girisMetni(q, sat, alc, tip) {
@@ -245,7 +245,7 @@ function girisMetni(q, sat, alc, tip) {
   let sablon = AYAR.giris_sablon;
   if (tip === "protokol") sablon = AYAR.protokol_giris_sablon || sablon.replace("bu aktı", "bu protokolu");
   if (tip === "hesab") sablon = AYAR.hesab_giris_sablon;
-  if (XIDMET) sablon = sablon.replace(/Satıcı/g, "İcraçı").replace(/Alıcı/g, "Sifarişçi");
+  if (XIDMET) sablon = sablon.replace(/Satıcı/g, "İcraçı").replace(/Alıcı/g, "Sifarişçi").replace(/təhvil verilmiş/g, "görülmüş").replace(/malların \(işlərin, xidmətlərin\)/g, "işlərin, xidmətlərin").replace(/(?<![A-Za-zƏəĞğİıÖöŞşÜüÇç])mallar(?![A-Za-zƏəĞğİıÖöŞşÜüÇç])/g, "işlər, xidmətlər");
   const d = { satici: sat.ad, satici_voen: sat.voen, alici: alc.ad, alici_voen: alc.voen, esas: esasCumle(q) };
   return sablon.replace(/\{(\w+)\}/g, (a, k) => (k in d ? d[k] : a));
 }
@@ -253,6 +253,7 @@ function girisMetni(q, sat, alc, tip) {
 let XIDMET = false;  // true: «Satıcı/Alıcı» əvəzinə «İcraçı/Sifarişçi» (xidmət satışı)
 const xSat = (b) => { const s = XIDMET ? "İcraçı" : "Satıcı"; return b ? s.toLocaleUpperCase("az") : s; };
 const xAlc = (b) => { const s = XIDMET ? "Sifarişçi" : "Alıcı"; return b ? s.toLocaleUpperCase("az") : s; };
+const xMalAdi = () => (XIDMET ? "İşin, xidmətin adı" : "Malın / işin / xidmətin adı");
 const xSatRekv = () => (XIDMET ? "İCRAÇININ BANK REKVİZİTLƏRİ" : "SATICININ BANK REKVİZİTLƏRİ");
 let DIREKTORSUZ = false;  // true: imza blokunda yalnız şirkət adı, direktor sətri yoxdur
 const direktorYox = (tip) => DIREKTORSUZ && _tip(tip) === "tta";  // seçim yalnız TTA üçündür

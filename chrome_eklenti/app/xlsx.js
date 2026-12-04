@@ -148,7 +148,7 @@ function aktSehifesi(q, sat, alc, tip, rekv) {
   const basliq = aktBasliq(tip);
   const rows = [[{ v: AYAR.sheher, s: S.QALIN }, "", "", "", "", "", { v: q.tarix, s: S.SAG_QALIN }], [], [{ v: `${basliq} № ${no}`, s: S.TITUL }], [],
     [{ v: girisMetni(q, sat, alc, tip), s: S.GIRIS }], [], [], [],
-    ["№", "Malın / işin / xidmətin adı", "Kod", "Ölçü vahidi", "Miqdar", "Vahidin qiyməti", "Məbləğ"].map((v) => ({ v, s: S.BASLIQ }))];
+    ["№", xMalAdi(), "Kod", "Ölçü vahidi", "Miqdar", "Vahidin qiyməti", "Məbləğ"].map((v) => ({ v, s: S.BASLIQ }))];
   const hundur = { 5: 22, 6: 22, 7: 22, 8: 22, 9: 34 };
   q.mallar.forEach((m, i) => {
     rows.push([{ v: i + 1, s: S.MERKEZ }, { v: m.ad, s: S.METN }, { v: m.kod, s: S.MERKEZ }, { v: m.olcu, s: S.MERKEZ },

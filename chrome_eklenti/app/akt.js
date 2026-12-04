@@ -11,7 +11,7 @@ function aktHtml(q, sat, alc, tip, rekv) {
   const blok = (bas, t) => `<div class="blok"><b>${bas}</b><br><b>${_h(t.ad)}</b><br>VÖEN: ${_h(t.voen)}<br><br>${direktorYox(tip) ? "" : _h(dirSetri(t, tip))}<br><br><br><br>İmza: ______________________<br><b>M.Y.</b></div>`;
   return `<section class="akt"><div class="ust"><b>${_h(AYAR.sheher)}</b><b>${_h(q.tarix)}</b></div>
 <h2>${_h(basliq)} № ${_h(no)}</h2><p class="giris">${_h(girisMetni(q, sat, alc, tip))}</p>
-<table class="mal"><thead><tr><th>№</th><th>Malın / işin / xidmətin adı</th><th>Kod</th><th>Ölçü vahidi</th><th>Miqdar</th><th>Vahidin qiyməti</th><th>Məbləğ</th></tr></thead><tbody>${sat_}</tbody></table>
+<table class="mal"><thead><tr><th>№</th><th>${xMalAdi()}</th><th>Kod</th><th>Ölçü vahidi</th><th>Miqdar</th><th>Vahidin qiyməti</th><th>Məbləğ</th></tr></thead><tbody>${sat_}</tbody></table>
 <table class="yek"><tr><td><b>Cəmi</b></td><td><b>${fmt(q.cemi)}</b></td></tr><tr><td><b>${edvEtiketi(q)}</b></td><td><b>${fmt(q.edv)}</b></td></tr><tr><td><b>Yekun</b></td><td><b>${fmt(q.yekun)}</b></td></tr></table>
 <p class="yaz"><b>Yekun məbləğ (yazı ilə):</b> ${_h(meblegYazi(q.yekun))}${iddiaMetni(tip) ? "<br>" + _h(iddiaMetni(tip)) : ""}</p>${tip === "hesab" ? rekvHtml(rekv) : ""}
 <div class="imza">${blok(xSat(true), sat)}${tip === "hesab" ? "" : blok(xAlc(true), alc)}</div></section>`;
