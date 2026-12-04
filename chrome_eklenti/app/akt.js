@@ -2,7 +2,7 @@
 const _h = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function aktHtml(q, sat, alc, tip, rekv) {
   tip = _tip(tip);
-  const no = q.seriya + q.nomre;
+  const no = q._sedNo || q.seriya + q.nomre;
   const basliq = aktBasliq(tip);
   const sat_ = q.mallar.map((m, i) => {
     const mq = Number.isInteger(m.miqdar) ? m.miqdar : m.miqdar;

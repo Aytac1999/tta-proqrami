@@ -391,6 +391,11 @@
     }
         const q = await qaimeleriTopla({ ...o, sade: true }, (i, n) => { progress(i, n); netice([["", `İşləyir … ${i}/${n}`]]); });
     if (!q.length) return netice([["", `${aralikYazi(o)} aralığında uyğun qaimə tapılmadı.`]]);
+    const sedNo = (($("[data-f=sednomre]", $("#b-tta")) || {}).value || "").trim();  // seçilmiş bir qaimənin sənəd nömrəsi
+    if (sedNo) {
+      if (q.length !== 1) return netice([["x", `Sənəd nömrəsi yalnız bir qaimə üçündür, ${q.length} qaimə tapıldı. «Qaimə nömrələri» xanasına bir nömrə yazın.`]]);
+      q[0]._sedNo = sedNo;
+    }
     netice([["", "Direktorlar reyestrdən yoxlanılır …"]]);
     const fayllar = []; son = { tta: [], protokol: [], hesab: [] }; const direktorsuz = [], rekvsiz = [];
     {  // reyestr sorğuları əvvəlcədən, eyni anda 6-sı (nəticə keşə düşür)

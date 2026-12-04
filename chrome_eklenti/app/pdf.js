@@ -123,7 +123,7 @@ async function aktPdf(q, sat, alc, tip, rekv) {
 function _aktSehifeler(q, sat, alc, tip, rekv, miqyas) {
   _S = miqyas; _HV = _PH[1] / miqyas;
   tip = _tip(tip);
-  const no = q.seriya + q.nomre, bas = aktBasliq(tip), sehifeler = [];
+  const no = q._sedNo || q.seriya + q.nomre, bas = aktBasliq(tip), sehifeler = [];
   let sh, y;
   const yeni = () => { sh = new _Sehife(); sehifeler.push(sh); y = _PYUXARI; };
   const sag = _PSOL + _PEN;

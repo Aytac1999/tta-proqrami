@@ -144,7 +144,7 @@ function _xSetirSayi(s, eni) {   // söz-söz bölmə ilə təxmini sətir sayı
 }
 function aktSehifesi(q, sat, alc, tip, rekv) {
   tip = _tip(tip);
-  const no = q.seriya + q.nomre;
+  const no = q._sedNo || q.seriya + q.nomre;
   const basliq = aktBasliq(tip);
   const rows = [[{ v: AYAR.sheher, s: S.QALIN }, "", "", "", "", "", { v: q.tarix, s: S.SAG_QALIN }], [], [{ v: `${basliq} № ${no}`, s: S.TITUL }], [],
     [{ v: girisMetni(q, sat, alc, tip), s: S.GIRIS }], [], [], [],
