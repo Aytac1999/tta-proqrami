@@ -570,7 +570,9 @@ async function qaimeleriTopla({ istiqamet, dan, ya, voen, nomre, sade }, progres
           const il = 2000 + +m[1], ay = +m[2], son = new Date(Date.UTC(il, ay + 1, 0)).toISOString().slice(0, 10);
           try { tapildi = await cl.siyahi(kod, `${il}-${String(ay).padStart(2, "0")}-01`, son < bu ? son : bu); } catch (e) { if (e instanceof SessiyaXetasi) throw e; }
         }
-        if (!tapildi.some((x) => x.serialNumber === n)) tapildi = await cl.siyahi(kod, "2020-01-01", bu, n);
+        if (!tapildi.some((x) => x.serialNumber === n) && !(m && +m[2] >= 1 && +m[2] <= 12)) {  // seriyadan ay bilinmirsə: bütün illər üzrə
+          try { tapildi = await cl.siyahi(kod, "2020-01-01", bu, n); } catch (e) { if (e instanceof SessiyaXetasi) throw e; }
+        }
         for (const x of tapildi) if (nomre.includes(x.serialNumber)) tap.set(x.serialNumber, x);
       }
       sira = [...tap.values()];
