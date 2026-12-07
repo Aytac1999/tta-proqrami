@@ -292,6 +292,12 @@
     if (dan > ya) return netice([["x", "Başlanğıc ay son aydan böyük ola bilməz."]]);
     const r = await edvEvezlesmesi({ dan, ya }, (i, n, faza) => { if (i == null) return netice([["", `${faza} …`]]); progress(i, n); netice([["", `${faza || "Qaimələr götürülür"} … ${i}/${n}`]]); });
     if (!r.bey.length) return netice([["", "Bu aylar üçün ƏDV bəyannaməsi tapılmadı."]]);
+    {  // göndərənlərin riskli vergi ödəyicisi olub-olmaması (hər VÖEN bir dəfə yoxlanılır)
+      const voenler = [...new Set(r.setirler.map((q) => String(q.gonderen_voen || "")).filter(Boolean))];
+      const rs = await riskSiyahisi(voenler, (i, n) => { progress(i, n); netice([["", `Riskli vergi ödəyicisi yoxlanılır … ${i}/${n}`]]); });
+      const xar = new Map(rs.map((z) => [z.voen, z.risky === true ? "Bəli" : z.risky === false ? "Xeyr" : "Yoxlanmadı"]));
+      for (const q of r.setirler) q._risk = xar.get(String(q.gonderen_voen || "")) || "";
+    }
     const bytes = await xlsxYarat(edvSehifeleri(r.setirler, r.ygb, r.bey));
     const yer = await saxla([{ ad: `edv_evezlesmesi_${bugun()}.xlsx`, data: bytes, mime: XLSX_MIME }]);
     const qs = new Set(r.setirler.map((x) => x.seriya + x.nomre)).size;
