@@ -13,6 +13,13 @@
   $("#logo").src = "data:image/svg+xml;utf8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#fff"/><path d="M32 20h42l22 22v60H32z" fill="#1f4e8c"/><path d="M74 20l22 22H74z" fill="#9db6da"/><g fill="#fff"><rect x="42" y="52" width="38" height="5" rx="2.5"/><rect x="42" y="64" width="38" height="5" rx="2.5"/><rect x="42" y="76" width="26" height="5" rx="2.5"/></g><circle cx="92" cy="92" r="26" fill="#22a05a" stroke="#fff" stroke-width="5"/><path d="M80 92l8 8 15-17" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
+  // «imza blokunda direktor adı yazılmasın» seçimi yadda qalır (növbəti açılışda da seçili olur)
+  (async () => {
+    const cek = $("#b-tta [data-f=dirsiz]"); if (!cek) return;
+    try { cek.checked = (await KOPRU("get", { key: "dirsiz" })) === true; } catch (e) {}
+    cek.addEventListener("change", () => { KOPRU("set", { key: "dirsiz", value: cek.checked }).catch(() => {}); });
+  })();
+
   // tablar
   hamisi("nav button").forEach((b) => b.addEventListener("click", () => {
     hamisi("nav button").forEach((x) => x.classList.toggle("aktiv", x === b));
@@ -313,6 +320,12 @@
     const voen = [...new Set(($("#b-evezsiz [data-f=evsvoen]").value || "").split(/[\s,;]+/).filter(Boolean))];
     const r = await evezlesmemisQaimeler({ dan, ya, voen }, (i, n, faza) => { if (i == null) return netice([["", `${faza} …`]]); progress(i, n); netice([["", `${faza} … ${i}/${n}`]]); });
     if (!r.qaimeler.length) return netice([["ok", "Əvəzləşməmiş qaimə tapılmadı."], ...(r.ugursuz.length ? [["x", `Yoxlanılmayan qaimə: ${r.ugursuz.join(" ")}`]] : [])]);
+    {  // göndərənlərin riskli vergi ödəyicisi olub-olmaması (hər VÖEN bir dəfə)
+      const voenler = [...new Set(r.qaimeler.map((q) => String(q.gonderen_voen || "")).filter(Boolean))];
+      const rs = await riskSiyahisi(voenler, (i, n) => { progress(i, n); netice([["", `Riskli vergi ödəyicisi yoxlanılır … ${i}/${n}`]]); });
+      const xar = new Map(rs.map((z) => [z.voen, z.risky === true ? "Bəli" : z.risky === false ? "Xeyr" : "Yoxlanmadı"]));
+      for (const q of r.qaimeler) q._risk = xar.get(String(q.gonderen_voen || "")) || "";
+    }
     const bytes = await xlsxYarat(evezlesmemisSehifeleri(r.qaimeler));
     const yer = await saxla([{ ad: `evezlesmemis_qaimeler_${bugun()}.xlsx`, data: bytes, mime: XLSX_MIME }]);
     const edv = Math.round(r.qaimeler.reduce((t, q) => t + q._edv, 0) * 100) / 100;
@@ -415,7 +428,7 @@
     for (const x of q) {
       const sat = await teref(x.gonderen_voen, x.gonderen_ad), alc = await teref(x.qebul_voen, x.qebul_ad);
       const no = faylAdi(x, sat, alc);
-      if ((!DIREKTORSUZ || prot || hes) && (!sat.direktor || !alc.direktor)) direktorsuz.push(x.seriya + x.nomre);
+      if ((!DIREKTORSUZ || hes) && (!sat.direktor || !alc.direktor)) direktorsuz.push(x.seriya + x.nomre);
       const yaz = async (ad, tip, rk) => {
         if (excelVar) fayllar.push({ ad: `${ad}_${no}.xlsx`, data: await xlsxYarat([aktSehifesi(x, sat, alc, tip, rk)]), mime: XLSX_MIME });
         if (pdfVar) fayllar.push({ ad: `${ad}_${no}.pdf`, data: await aktPdf(x, sat, alc, tip, rk), mime: "application/pdf" });

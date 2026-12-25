@@ -256,7 +256,7 @@ const xAlc = (b) => { const s = XIDMET ? "Sifarişçi" : "Alıcı"; return b ? s
 const xMalAdi = () => (XIDMET ? "İşin, xidmətin adı" : "Malın / işin / xidmətin adı");
 const xSatRekv = () => (XIDMET ? "İCRAÇININ BANK REKVİZİTLƏRİ" : "SATICININ BANK REKVİZİTLƏRİ");
 let DIREKTORSUZ = false;  // true: imza blokunda yalnız şirkət adı, direktor sətri yoxdur
-const direktorYox = (tip) => DIREKTORSUZ && _tip(tip) === "tta";  // seçim yalnız TTA üçündür
+const direktorYox = (tip) => DIREKTORSUZ && _tip(tip) !== "hesab";  // seçim TTA və qiymət razılaşdırma protokolu üçündür (hesab-fakturada imza bloku başqadır)
 const rolAdi = (t, tip) => (t.rol === "Direktor" && _tip(tip) === "protokol" && (AYAR.sedr_voen || []).includes(t.voen) ? "Sədr" : t.rol);
 const dirSetri = (t, tip) => `${rolAdi(t, tip)}: ${t.direktor || "______________________"}`;
 const REKV_SETRI = [["ad", "Bank"], ["kod", "Bank kodu"], ["bvoen", "Bankın VÖEN-i"], ["mh", "Müxbir hesab (M/H)"], ["swift", "SWIFT"], ["hesab", "Hesab nömrəsi (IBAN)"]];
